@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Recipes through `$siren->recipes`: `check`, `apply`, `export`, `catalog`,
+  `fetch`, `schema`, `listImports`, and `getImport`. Recipes stay plain JSON.
+  `check` is the apply dry run. `apply` accepts its once-per-organization
+  idempotency key as `importKey` in the request body.
+- Simulations through `$siren->simulations`: `run` and `actions`. A run uses
+  a recipe when supplied or the current organization when it is omitted, and
+  keeps no writes.
+- A copied recipe JSON Schema, a pinned source commit, and generated PHPStan
+  recipe aliases. `composer recipe-types:check` fails when the generated
+  aliases do not match the copied schema.
+
 ## [0.3.0] - 2026-10-19
 
 This is a minor bump, because the changes below break existing callers. Each

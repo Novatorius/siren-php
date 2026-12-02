@@ -23,7 +23,9 @@ use Siren\Sdk\Resources\Mappings;
 use Siren\Sdk\Resources\Opportunities;
 use Siren\Sdk\Resources\ProgramGroups;
 use Siren\Sdk\Resources\Programs;
+use Siren\Sdk\Resources\Recipes;
 use Siren\Sdk\Resources\Settings;
+use Siren\Sdk\Resources\Simulations;
 use Siren\Sdk\Resources\Transactions;
 use Siren\Sdk\Resources\Webhooks;
 
@@ -129,6 +131,12 @@ class Siren
     /** Collaborator groups and their members (`->members`). */
     public readonly CollaboratorGroups $collaboratorGroups;
 
+    /** Recipes: check, apply, export, catalog, schema, and import jobs. */
+    public readonly Recipes $recipes;
+
+    /** Temporary organization scenarios and the supported simulation actions. */
+    public readonly Simulations $simulations;
+
     /**
      * @param array{
      *     apiKey?: string,
@@ -175,6 +183,8 @@ class Siren
         $this->mappings = new Mappings($transport);
         $this->settings = new Settings($transport);
         $this->collaboratorGroups = new CollaboratorGroups($transport);
+        $this->recipes = new Recipes($transport);
+        $this->simulations = new Simulations($transport);
     }
 
     /**
