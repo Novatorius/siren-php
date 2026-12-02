@@ -51,7 +51,10 @@
     },
     "scripts": {
         "test": "phpunit",
-        "lint": "phpstan analyse --no-progress"
+        "lint": "phpstan analyse --no-progress",
+        "recipe-types:generate": "php scripts/generate-recipe-types.php",
+        "recipe-types:check": "php scripts/generate-recipe-types.php --check",
+        "recipe-schema:sync": "php scripts/sync-recipe-schema.php"
     },
     "config": {
         "sort-packages": true
