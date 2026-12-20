@@ -34,8 +34,9 @@ avoid syntax and functions introduced after 8.1.
 6. Open a pull request with a clear description of the change and its
    motivation. Fill out the pull request template.
 
-CI runs the test suite against PHP 8.1, 8.2, and 8.3 on every push and pull
-request. PRs must be green before they can be merged.
+CI runs the test suite against PHP 8.1, 8.2, and 8.3 on every pull
+request that is ready for review, and once a night when `main` has moved. PRs
+must be green before they can be merged.
 
 ## Reporting bugs and requesting features
 
