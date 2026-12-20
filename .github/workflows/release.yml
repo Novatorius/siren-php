@@ -1,0 +1,16 @@
+name: Release
+
+# Tests a version tag. Packagist publishes the tag by itself, so a failure here
+# means the release needs a fix, and doesn't stop it.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Every test
+    uses: ./.github/workflows/ci.yml
