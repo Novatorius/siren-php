@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # A draft runs no tests. Marking it ready starts them, so keep ready_for_review here.
+    types: [opened, ready_for_review, synchronize, reopened]
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 jobs:
   test:
     name: Tests (PHP ${{ matrix.php }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: worker
     strategy:
       fail-fast: false
@@ -56,6 +59,7 @@ jobs:
 
   lint:
     name: Lint (PHPStan)
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: worker
     steps:
       - name: Checkout
