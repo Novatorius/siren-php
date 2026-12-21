@@ -19,19 +19,23 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.1', '8.2', '8.3']
+    # Each job runs inside the organization's public PHP image for its version.
+    # The runner's own PHP is 8.3, and setup-php doesn't run on our runners, so
+    # without this every job tested 8.3.
+    container:
+      image: ghcr.io/novatorius/php-ci:${{ matrix.php }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        if: ${{ runner.environment != 'self-hosted' }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: json
-          coverage: none
-          tools: composer:v2
+      - name: Check the PHP version
+        env:
+          WANT: ${{ matrix.php }}
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("WANT") ? 0 : 1);' \
+            || { echo "::error::This job asked for PHP $WANT but runs $(php -r 'echo PHP_VERSION;')."; exit 1; }
 
       - name: Validate composer.json
         run: composer validate --strict
@@ -61,18 +65,17 @@ jobs:
     name: Lint (PHPStan)
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: worker
+    container:
+      image: ghcr.io/novatorius/php-ci:8.3
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        if: ${{ runner.environment != 'self-hosted' }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: json
-          coverage: none
-          tools: composer:v2
+      - name: Check the PHP version
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === "8.3" ? 0 : 1);' \
+            || { echo "::error::Lint asked for PHP 8.3 but runs $(php -r 'echo PHP_VERSION;')."; exit 1; }
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
