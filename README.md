@@ -202,6 +202,8 @@ $page = $siren->conversions->list(['propertyId' => 5, 'status' => ConversionStat
 - **Webhook verification** — one-call `constructEventFromHeaders` or `constructEvent`, plus a lower-level constant-time `verifySignature` boolean check.
 - **Subscription management** — create, list, and delete webhook subscriptions, and read the event catalog, with an API key or a dashboard session.
 - **API key management** — create, list, and revoke keys, and read the scopes a key may hold.
+- **Recipes:** check, apply, export, and inspect portable Siren configuration as plain JSON.
+- **Simulations:** run temporary scenarios against a recipe or the current organization and keep no changes.
 - **Reconciliation readers** — paginated iterators over conversions, transactions, obligations, and payouts, with an API key that holds the ledger scopes.
 - **Record resources**: collaborators (with tracking codes and program enrollments), mappings, settings, programs, program groups, opportunities, transactions and their details, conversions, engagements, distributors, custom currencies, store credit, and collaborator groups. See [Records](#records).
 - **Host-supplied HTTP and tokens**: plug in your platform's HTTP client and an OAuth access token that refreshes after a 401. See [Connecting a host](#connecting-a-host).
@@ -248,6 +250,69 @@ Every exception extends `Siren\Sdk\Exception\SirenException` and carries
 | network/timeout | `ConnectionException`                      |
 
 Webhook verification failures throw `SignatureVerificationException`.
+
+## Recipes
+
+Recipes are plain JSON documents. The checked-in recipe schema generates the
+PHPStan `Recipe` and stanza aliases used by this SDK. Update the copy from a
+Siren checkout with `composer recipe-schema:sync -- --source=/path/to/siren`
+and regenerate the aliases with `composer recipe-types:generate`.
+
+`check()` validates a recipe and returns the preview without changing the
+organization. It is the dry run for `apply()`. `apply()` has no `dryRun`
+option. Give `apply()` an `importKey` to apply that recipe once per
+organization. The key is part of the JSON request body.
+
+```php
+$recipe = [
+    'version' => 1,
+    'name' => 'Partner program',
+    'description' => 'Rewards for partner sales.',
+];
+
+$preview = $siren->recipes->check($recipe);
+$import = $siren->recipes->apply($recipe, ['importKey' => 'migration:partners:2026-12']);
+
+$export = $siren->recipes->export(['include' => ['programs', 'collaborators']]);
+$catalog = $siren->recipes->catalog(['goal' => 'affiliate']);
+$catalogRecipe = $siren->recipes->fetch($token);
+$schema = $siren->recipes->schema('programs');
+$imports = $siren->recipes->listImports(['limit' => 25]);
+$import = $siren->recipes->getImport($import['jobId']);
+```
+
+Call `getImport()` again when an import is still queued or running. The SDK
+does not add a polling helper because its other resources do not establish a
+polling pattern.
+
+## Simulations
+
+`run()` accepts a scenario document with ordered `{type, payload, as?}`
+actions. With no recipe, the actions run against the current organization.
+With a recipe, Siren applies it inside the temporary run. In both cases Siren
+keeps none of the writes.
+
+```php
+// Use the organization already configured in Siren.
+$currentSetup = $siren->simulations->run([
+    'actions' => [
+        ['type' => 'sale_triggered', 'payload' => ['total' => 49.99], 'as' => 'first-sale'],
+    ],
+]);
+
+// Try the same action against a portable recipe.
+$recipeSetup = $siren->simulations->run([
+    'recipe' => $recipe,
+    'actions' => [
+        ['type' => 'sale_triggered', 'payload' => ['total' => 49.99]],
+    ],
+]);
+
+$actionSchemas = $siren->simulations->actions();
+```
+
+An invalid scenario raises `BadRequestException`. A busy or interrupted run
+raises `ConflictException`. A plan refusal raises `PermissionException`.
 
 ## Records
 
@@ -325,6 +390,8 @@ automatically.
 | `$siren->settings` | `collaborator`, `value` |
 | `$siren->collaboratorGroups` | list, retrieve, create, update, delete, `structures` |
 | `$siren->collaboratorGroups->members` | `list`, `add`, `set`, `remove` |
+| `$siren->recipes` | `check`, `apply`, `export`, `catalog`, `fetch`, `schema`, `listImports`, `getImport` |
+| `$siren->simulations` | `run`, `actions` |
 
 Tracking codes and enrollments have their own routes, and the collaborator
 record carries them too:
